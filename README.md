@@ -4,11 +4,12 @@ Reproductor de música local para Android, con el mismo diseño minimalista que
 [Vinilo para iOS](https://github.com/reynaldoaleman082-rgb/vinilo). Proyecto
 separado: no comparte código ni CI con la versión de iPhone/iPad.
 
-**Estado:** Hito 1. La pestaña Canciones permite elegir una carpeta con el
-selector de Android, escanea MP3, M4A, AAC, FLAC, WAV, OGG y OPUS, lee metadatos
-y carátulas, y ofrece búsqueda por título, artista o álbum. Se pueden ocultar
-canciones de la lista sin tocar los archivos (con deshacer y restauración desde
-Ajustes). La pestaña Álbumes sigue pendiente.
+**Estado:** 1.0.0. Elige una carpeta con el selector de Android, escanea MP3,
+M4A, AAC, FLAC, WAV, OGG y OPUS, lee metadatos y carátulas, y permite buscar por
+título, artista o álbum. Reproduce con cola, aleatorio y repetir, sigue sonando
+en segundo plano con notificación y controles del sistema, y ofrece mini
+reproductor, pantalla completa, álbumes con detalle y ajustes. Las canciones se
+pueden ocultar de la lista sin tocar los archivos, con deshacer y restauración.
 
 ## Decisiones del proyecto
 
@@ -31,6 +32,10 @@ Ajustes). La pestaña Álbumes sigue pendiente.
 3. Abrirlo y permitir la instalación desde esa aplicación si Android lo pide.
 4. Para actualizar, repetir con el APK nuevo: se instala encima de la versión
    anterior.
+
+La primera vez que reproduzcas algo, Android pedirá permiso para mostrar
+notificaciones. Sin él la música suena igual, pero no se ve el control en la
+notificación.
 
 ## Compilar
 
@@ -57,8 +62,9 @@ Secretos del repositorio: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`,
 app/src/main/java/com/rey/vinilo/
   MainActivity.kt
   data/       carpeta guardada, caché de metadatos y escáner SAF
-  domain/     Track, búsqueda y canciones ocultas (sin Android, con tests)
-  ui/         navegación, tema, biblioteca, filas y estados vacíos
+  domain/     Track, álbumes, búsqueda, tiempos y canciones ocultas (con tests)
+  playback/   servicio Media3, cola y estado del reproductor
+  ui/         navegación, tema, biblioteca, álbumes, reproductor y ajustes
 app/src/main/res/       textos, tema del sistema, iconos
 .github/workflows/      tests, compilación y release del APK
 ```

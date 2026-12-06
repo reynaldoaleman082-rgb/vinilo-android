@@ -60,7 +60,10 @@ fun PlayerDialog(
 ) {
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
+        properties = DialogProperties(
+            usePlatformDefaultWidth = false,
+            decorFitsSystemWindows = false
+        )
     ) {
         Surface(
             modifier = Modifier.fillMaxSize(),
@@ -177,6 +180,7 @@ private fun PlayerContent(
                 dragPosition = null
             },
             valueRange = 0f..duration.toFloat(),
+            enabled = state.durationMs > 0L,
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = 20.dp)

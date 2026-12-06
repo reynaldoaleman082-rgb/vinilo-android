@@ -42,23 +42,24 @@ La versión de iOS no se toca. Todo vive en este repositorio.
 
 ### Hito 2 — Reproducción
 
-- ExoPlayer sobre `content://`.
-- Cola, aleatorio, repetir todo y repetir una.
-- Servicio en primer plano, notificación y controles del sistema.
-- Pausa al desconectar auriculares o recibir una llamada.
+- Hecho. ExoPlayer sobre `content://`.
+- Hecho. Cola, aleatorio, repetir todo y repetir una.
+- Hecho. Servicio en primer plano, notificación y controles del sistema.
+- Hecho. Pausa al desconectar auriculares o recibir una llamada.
 
 ### Hito 3 — Interfaz
 
-- Rejilla de álbumes y detalle.
-- Mini reproductor separado de la barra inferior, con zonas táctiles completas.
-- Pantalla de reproducción minimalista, adaptada a claro/oscuro.
-- Ajustes con recuento, espacio y versión.
+- Hecho. Rejilla de álbumes y detalle.
+- Hecho. Mini reproductor encima de la barra inferior, con zonas táctiles completas.
+- Hecho. Pantalla de reproducción minimalista, adaptada a claro/oscuro.
+- Hecho. Ajustes con recuento, carpeta, canciones ocultas y versión.
 
 ### Hito 4 — Release
 
-- Versión y `versionCode` en cada entrega.
-- Tag `v*` que publica el APK en GitHub Releases.
-- Comprobar que actualizar instala encima y conserva la carpeta elegida.
+- Hecho. Versión y `versionCode` en cada entrega.
+- Hecho. Tag `v*` que publica el APK en GitHub Releases.
+- Pendiente de comprobar en el teléfono: actualizar instala encima y conserva la
+  carpeta elegida.
 
 ## Notas de la carpeta elegida
 
