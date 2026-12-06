@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
@@ -41,14 +41,17 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rey.vinilo.R
 import com.rey.vinilo.domain.Track
 import com.rey.vinilo.domain.filterTracks
+import com.rey.vinilo.playback.PlayerViewModel
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SongsScreen(
-    viewModel: LibraryViewModel = viewModel()
+    viewModel: LibraryViewModel = viewModel(),
+    playerViewModel: PlayerViewModel = viewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val player by playerViewModel.uiState.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -156,7 +159,13 @@ fun SongsScreen(
                     onChooseFolder = chooseFolder
                 )
                 filtered.isEmpty() -> NoResultsState(query)
-                else -> TrackList(filtered, onHide = hideTrack)
+                else -> TrackList(
+                    tracks = filtered,
+                    currentTrackId = player.track?.id,
+                    isPlaying = player.isPlaying,
+                    onPlay = { index -> playerViewModel.play(filtered, index) },
+                    onHide = hideTrack
+                )
             }
 
             SnackbarHost(
@@ -172,14 +181,23 @@ fun SongsScreen(
 @Composable
 private fun TrackList(
     tracks: List<Track>,
+    currentTrackId: String?,
+    isPlaying: Boolean,
+    onPlay: (Int) -> Unit,
     onHide: (Track) -> Unit
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 16.dp)
     ) {
-        items(tracks, key = { it.id }) { track ->
-            TrackRow(track = track, onHide = { onHide(track) })
+        itemsIndexed(tracks, key = { _, track -> track.id }) { index, track ->
+            TrackRow(
+                track = track,
+                isCurrent = track.id == currentTrackId,
+                isPlaying = isPlaying,
+                onClick = { onPlay(index) },
+                onHide = { onHide(track) }
+            )
         }
     }
 }

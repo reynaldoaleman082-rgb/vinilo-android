@@ -3,7 +3,6 @@ package com.rey.vinilo.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -14,6 +13,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.rey.vinilo.R
 import java.io.File
@@ -22,12 +22,11 @@ import java.io.File
 @Composable
 fun Artwork(
     path: String?,
-    size: Dp,
-    cornerRadius: Dp = size * 0.18f
+    modifier: Modifier = Modifier,
+    cornerRadius: Dp = 12.dp
 ) {
     Box(
-        modifier = Modifier
-            .size(size)
+        modifier = modifier
             .clip(RoundedCornerShape(cornerRadius))
             .background(MaterialTheme.colorScheme.surfaceVariant),
         contentAlignment = Alignment.Center

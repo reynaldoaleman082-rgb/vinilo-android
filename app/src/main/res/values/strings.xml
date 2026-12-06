@@ -3,7 +3,6 @@
     <string name="tab_songs">Canciones</string>
     <string name="tab_albums">Álbumes</string>
     <string name="tab_settings">Ajustes</string>
-    <string name="empty_albums">Aquí aparecerán tus álbumes.</string>
 
     <string name="songs_search_hint">Título, artista o álbum</string>
     <string name="action_clear_search">Borrar búsqueda</string>
@@ -12,10 +11,35 @@
     <string name="action_choose_folder">Elegir carpeta</string>
     <string name="action_choose_other_folder">Elegir otra carpeta</string>
     <string name="action_retry">Reintentar</string>
+    <string name="action_back">Atrás</string>
     <string name="action_hide_song_of">Quitar «%1$s» de la lista</string>
     <string name="action_undo">Deshacer</string>
     <string name="action_restore_hidden">Restaurar canciones ocultas</string>
     <string name="snackbar_hidden">Canción oculta</string>
+
+    <string name="action_play">Reproducir</string>
+    <string name="action_pause">Pausar</string>
+    <string name="action_next">Siguiente</string>
+    <string name="action_previous">Anterior</string>
+    <string name="action_shuffle">Aleatorio</string>
+    <string name="action_repeat">Repetir</string>
+    <string name="action_close_player">Cerrar reproductor</string>
+    <string name="action_open_player">Abrir reproductor: %1$s</string>
+    <string name="action_play_album">Reproducir álbum</string>
+    <string name="player_progress">Posición de la canción</string>
+    <string name="player_nothing">Sin reproducción</string>
+    <string name="player_now_playing">Reproduciendo</string>
+    <string name="player_paused">En pausa</string>
+    <string name="player_error">No se pudo reproducir «%1$s».</string>
+    <string name="repeat_off">Desactivado</string>
+    <string name="repeat_all">Toda la lista</string>
+    <string name="repeat_one">Una canción</string>
+    <string name="state_on">Activado</string>
+    <string name="state_off">Desactivado</string>
+
+    <string name="artist_unknown">Artista desconocido</string>
+    <string name="album_unknown">Álbum desconocido</string>
+    <string name="track_untitled">Sin título</string>
 
     <string name="state_loading">Leyendo carpeta…</string>
     <string name="state_choose_title">Elige tu música</string>
@@ -32,4 +56,13 @@
     <string name="settings_folder">Carpeta: %1$s</string>
     <string name="settings_no_folder">Sin carpeta elegida.</string>
     <string name="settings_hidden_count">Canciones ocultas: %1$d</string>
+    <string name="settings_songs_count">Canciones: %1$d</string>
+    <string name="settings_albums_count">Álbumes: %1$d</string>
+    <string name="settings_songs">Canciones</string>
+    <string name="settings_albums">Álbumes</string>
+    <string name="settings_version">Versión %1$s</string>
+
+    <string name="albums_empty_title">Sin álbumes</string>
+    <string name="albums_empty_body">Los álbumes aparecen cuando tu música tiene etiquetas de artista y álbum.</string>
+    <string name="album_song_count">%1$d canciones</string>
 </resources>

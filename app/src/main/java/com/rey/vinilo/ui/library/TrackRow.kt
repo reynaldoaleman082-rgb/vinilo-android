@@ -1,10 +1,12 @@
 package com.rey.vinilo.ui.library
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -21,18 +23,32 @@ import com.rey.vinilo.R
 import com.rey.vinilo.domain.Track
 import com.rey.vinilo.ui.components.Artwork
 
+/** Fila de una canción. Si [onClick] existe, toda la fila es pulsable. */
 @Composable
 fun TrackRow(
     track: Track,
+    isCurrent: Boolean = false,
+    isPlaying: Boolean = false,
+    onClick: (() -> Unit)? = null,
     onHide: (() -> Unit)? = null
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = if (onHide == null) 16.dp else 4.dp, top = 8.dp, bottom = 8.dp),
+            .clickable(enabled = onClick != null) { onClick?.invoke() }
+            .padding(
+                start = 16.dp,
+                end = if (onHide == null) 16.dp else 4.dp,
+                top = 8.dp,
+                bottom = 8.dp
+            ),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Artwork(path = track.artworkPath, size = 48.dp)
+        Artwork(
+            path = track.artworkPath,
+            modifier = Modifier.size(48.dp),
+            cornerRadius = 8.dp
+        )
 
         Spacer(Modifier.width(12.dp))
 
@@ -40,6 +56,11 @@ fun TrackRow(
             Text(
                 text = track.title,
                 style = MaterialTheme.typography.bodyLarge,
+                color = if (isCurrent) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -54,11 +75,24 @@ fun TrackRow(
 
         Spacer(Modifier.width(12.dp))
 
-        Text(
-            text = track.formattedDuration,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        if (isCurrent) {
+            Icon(
+                painter = painterResource(
+                    if (isPlaying) R.drawable.ic_graphic_eq else R.drawable.ic_pause
+                ),
+                contentDescription = stringResource(
+                    if (isPlaying) R.string.player_now_playing else R.string.player_paused
+                ),
+                modifier = Modifier.size(20.dp),
+                tint = MaterialTheme.colorScheme.primary
+            )
+        } else {
+            Text(
+                text = track.formattedDuration,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
 
         if (onHide != null) {
             IconButton(onClick = onHide) {

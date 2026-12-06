@@ -2,7 +2,7 @@ package com.rey.vinilo.ui
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,15 +16,21 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rey.vinilo.R
+import com.rey.vinilo.playback.PlayerViewModel
+import com.rey.vinilo.ui.albums.AlbumsScreen
 import com.rey.vinilo.ui.library.SongsScreen
+import com.rey.vinilo.ui.player.MiniPlayer
+import com.rey.vinilo.ui.player.PlayerDialog
 import com.rey.vinilo.ui.settings.SettingsScreen
 
 private enum class Tab(
@@ -36,27 +42,40 @@ private enum class Tab(
     Settings(R.string.tab_settings, R.drawable.ic_settings)
 }
 
-/** Contenedor de la app: barra inferior y pantalla de cada pestaña. */
+/** Contenedor de la app: pestañas, mini reproductor y reproductor grande. */
 @Composable
-fun ViniloApp() {
+fun ViniloApp(
+    playerViewModel: PlayerViewModel = viewModel()
+) {
     var selected by rememberSaveable { mutableIntStateOf(0) }
+    var playerExpanded by rememberSaveable { mutableStateOf(false) }
+    val player by playerViewModel.uiState.collectAsStateWithLifecycle()
+    val stateHolder = rememberSaveableStateHolder()
     val tabs = Tab.entries
 
     Scaffold(
         bottomBar = {
-            NavigationBar {
-                tabs.forEachIndexed { index, tab ->
-                    NavigationBarItem(
-                        selected = selected == index,
-                        onClick = { selected = index },
-                        icon = {
-                            Icon(
-                                painter = painterResource(tab.icon),
-                                contentDescription = null
-                            )
-                        },
-                        label = { Text(stringResource(tab.label)) }
-                    )
+            Column(Modifier.background(MaterialTheme.colorScheme.background)) {
+                MiniPlayer(
+                    state = player,
+                    onOpen = { playerExpanded = true },
+                    onTogglePlay = playerViewModel::togglePlayPause,
+                    onNext = playerViewModel::next
+                )
+                NavigationBar {
+                    tabs.forEachIndexed { index, tab ->
+                        NavigationBarItem(
+                            selected = selected == index,
+                            onClick = { selected = index },
+                            icon = {
+                                Icon(
+                                    painter = painterResource(tab.icon),
+                                    contentDescription = null
+                                )
+                            },
+                            label = { Text(stringResource(tab.label)) }
+                        )
+                    }
                 }
             }
         }
@@ -66,33 +85,26 @@ fun ViniloApp() {
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            when (tabs[selected]) {
-                Tab.Songs -> SongsScreen()
-                Tab.Albums -> PlaceholderScreen(R.string.empty_albums)
-                Tab.Settings -> SettingsScreen()
+            stateHolder.SaveableStateProvider(selected) {
+                when (tabs[selected]) {
+                    Tab.Songs -> SongsScreen(playerViewModel = playerViewModel)
+                    Tab.Albums -> AlbumsScreen(playerViewModel = playerViewModel)
+                    Tab.Settings -> SettingsScreen()
+                }
             }
         }
     }
-}
 
-@Composable
-private fun PlaceholderScreen(@StringRes message: Int) {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 32.dp),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = stringResource(R.string.app_name),
-            style = MaterialTheme.typography.headlineLarge
-        )
-        Text(
-            text = stringResource(message),
-            modifier = Modifier.padding(top = 8.dp),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+    if (playerExpanded && player.track != null) {
+        PlayerDialog(
+            state = player,
+            onDismiss = { playerExpanded = false },
+            onTogglePlay = playerViewModel::togglePlayPause,
+            onNext = playerViewModel::next,
+            onPrevious = playerViewModel::previous,
+            onSeek = playerViewModel::seekTo,
+            onToggleShuffle = playerViewModel::toggleShuffle,
+            onCycleRepeat = playerViewModel::cycleRepeatMode
         )
     }
 }
