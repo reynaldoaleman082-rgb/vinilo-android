@@ -4,8 +4,11 @@ Reproductor de música local para Android, con el mismo diseño minimalista que
 [Vinilo para iOS](https://github.com/reynaldoaleman082-rgb/vinilo). Proyecto
 separado: no comparte código ni CI con la versión de iPhone/iPad.
 
-**Estado:** Hito 0, esqueleto. Tema claro/oscuro, tres pestañas vacías y APK
-firmado generado por GitHub Actions.
+**Estado:** Hito 1. La pestaña Canciones permite elegir una carpeta con el
+selector de Android, escanea MP3, M4A, AAC, FLAC, WAV, OGG y OPUS, lee metadatos
+y carátulas, y ofrece búsqueda por título, artista o álbum. Se pueden ocultar
+canciones de la lista sin tocar los archivos (con deshacer y restauración desde
+Ajustes). La pestaña Álbumes sigue pendiente.
 
 ## Decisiones del proyecto
 
@@ -53,8 +56,12 @@ Secretos del repositorio: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`,
 ```text
 app/src/main/java/com/rey/vinilo/
   MainActivity.kt
-  ui/ViniloApp.kt
-  ui/theme/Theme.kt
+  data/       carpeta guardada, caché de metadatos y escáner SAF
+  domain/     Track, búsqueda y canciones ocultas (sin Android, con tests)
+  ui/         navegación, tema, biblioteca, filas y estados vacíos
 app/src/main/res/       textos, tema del sistema, iconos
-.github/workflows/      compilación y release del APK
+.github/workflows/      tests, compilación y release del APK
 ```
+
+La app no pide permiso de almacenamiento: usa el selector de carpetas del
+sistema y conserva el permiso de lectura que Android concede a esa carpeta.

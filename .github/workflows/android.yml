@@ -35,13 +35,13 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/vinilo.keystore"
 
-      - name: Compilar APK
+      - name: Probar y compilar APK
         env:
           VINILO_KEYSTORE: ${{ runner.temp }}/vinilo.keystore
           VINILO_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           VINILO_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           VINILO_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: gradle :app:assembleRelease --no-daemon
+        run: gradle :app:testReleaseUnitTest :app:assembleRelease --no-daemon
 
       - name: Verificar APK
         run: |

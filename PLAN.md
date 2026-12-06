@@ -26,18 +26,19 @@ La versión de iOS no se toca. Todo vive en este repositorio.
 
 ### Hito 0 — Esqueleto
 
-- Proyecto Compose, tema claro/oscuro con el naranja de Vinilo.
-- Barra inferior con Canciones, Álbumes y Ajustes (pantallas vacías).
-- CI que compila un APK firmado y lo publica como artefacto.
-- Release con el APK al crear un tag `v*`.
+- Hecho. Proyecto Compose, tema claro/oscuro con el naranja de Vinilo.
+- Hecho. Barra inferior con Canciones, Álbumes y Ajustes.
+- Hecho. CI que compila un APK firmado y lo publica como artefacto.
+- Hecho. Release con el APK al crear un tag `v*`.
 
 ### Hito 1 — Biblioteca
 
-- Selector de carpeta con SAF y permiso persistente.
-- Escaneo de MP3, M4A/AAC, FLAC, WAV y OGG/Opus.
-- Metadatos y carátulas con caché.
-- Lista, búsqueda y borrado visual (sin tocar los archivos originales).
-- Recordar la carpeta entre arranques; pedirla de nuevo si el permiso se perdió.
+- Hecho. Selector de carpeta con SAF y permiso persistente.
+- Hecho. Escaneo de MP3, M4A/AAC, FLAC, WAV y OGG/Opus.
+- Hecho. Metadatos y carátulas con caché.
+- Hecho. Lista y búsqueda por título, artista o álbum.
+- Hecho. Recordar la carpeta entre arranques; pedirla de nuevo si el permiso se perdió.
+- Hecho. Ocultar canciones sin borrar los archivos originales, con deshacer y restauración.
 
 ### Hito 2 — Reproducción
 
