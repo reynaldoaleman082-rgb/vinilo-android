@@ -3,13 +3,15 @@ package com.rey.vinilo.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
@@ -23,12 +25,19 @@ import java.io.File
 fun Artwork(
     path: String?,
     modifier: Modifier = Modifier,
-    cornerRadius: Dp = 12.dp
+    cornerRadius: Dp = 8.dp
 ) {
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(cornerRadius))
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+            .background(
+                Brush.linearGradient(
+                    listOf(
+                        Color(0xFFC2410C).copy(alpha = 0.65f),
+                        Color(0xFFC2410C).copy(alpha = 0.25f)
+                    )
+                )
+            ),
         contentAlignment = Alignment.Center
     ) {
         if (path != null) {
@@ -42,7 +51,8 @@ fun Artwork(
             Icon(
                 painter = painterResource(R.drawable.ic_music_note),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                modifier = Modifier.size(22.dp),
+                tint = Color.White
             )
         }
     }

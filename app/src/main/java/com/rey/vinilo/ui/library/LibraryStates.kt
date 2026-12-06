@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -54,7 +56,11 @@ fun NoFolderState(
         body = stringResource(R.string.state_choose_body),
         notice = notice
     ) {
-        Button(onClick = onChooseFolder) {
+        Button(
+            onClick = onChooseFolder,
+            shape = RoundedCornerShape(10.dp),
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
+        ) {
             Text(stringResource(R.string.action_choose_folder))
         }
     }
@@ -71,7 +77,11 @@ fun ErrorState(
         title = stringResource(R.string.state_error_title),
         body = message
     ) {
-        Button(onClick = onRetry) {
+        Button(
+            onClick = onRetry,
+            shape = RoundedCornerShape(10.dp),
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
+        ) {
             Text(stringResource(R.string.action_retry))
         }
         TextButton(onClick = onChooseFolder) {
@@ -91,7 +101,11 @@ fun EmptyFolderState(
         title = stringResource(R.string.state_empty_title),
         body = stringResource(R.string.state_empty_body, folderName)
     ) {
-        Button(onClick = onRescan) {
+        Button(
+            onClick = onRescan,
+            shape = RoundedCornerShape(10.dp),
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
+        ) {
             Text(stringResource(R.string.action_refresh))
         }
         TextButton(onClick = onChooseFolder) {
@@ -116,7 +130,11 @@ fun AllHiddenState(onRestore: () -> Unit) {
         title = stringResource(R.string.state_all_hidden_title),
         body = stringResource(R.string.state_all_hidden_body)
     ) {
-        Button(onClick = onRestore) {
+        Button(
+            onClick = onRestore,
+            shape = RoundedCornerShape(10.dp),
+            elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
+        ) {
             Text(stringResource(R.string.action_restore_hidden))
         }
     }

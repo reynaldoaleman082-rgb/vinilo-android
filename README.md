@@ -4,7 +4,10 @@ Reproductor de música local para Android, con el mismo diseño minimalista que
 [Vinilo para iOS](https://github.com/reynaldoaleman082-rgb/vinilo). Proyecto
 separado: no comparte código ni CI con la versión de iPhone/iPad.
 
-**Estado:** 1.0.1. Elige una carpeta con el selector de Android, escanea MP3,
+**Estado:** 1.1.0. Interfaz con la estética de iOS: títulos grandes, listas
+planas con separadores finos, deslizar para ocultar, mini reproductor flotante,
+controles planos y ajustes agrupados. Elige una carpeta con el selector de
+Android, escanea MP3,
 M4A, AAC, FLAC, WAV, OGG y OPUS, lee metadatos y carátulas, y permite buscar por
 título, artista o álbum. Reproduce con cola, aleatorio y repetir, sigue sonando
 en segundo plano con notificación y controles del sistema, y ofrece mini

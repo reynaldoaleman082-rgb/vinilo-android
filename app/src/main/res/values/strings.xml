@@ -12,7 +12,7 @@
     <string name="action_choose_other_folder">Elegir otra carpeta</string>
     <string name="action_retry">Reintentar</string>
     <string name="action_back">Atrás</string>
-    <string name="action_hide_song_of">Quitar «%1$s» de la lista</string>
+    <string name="action_hide">Ocultar</string>
     <string name="action_undo">Deshacer</string>
     <string name="action_restore_hidden">Restaurar canciones ocultas</string>
     <string name="snackbar_hidden">Canción oculta</string>
@@ -26,6 +26,7 @@
     <string name="action_close_player">Cerrar reproductor</string>
     <string name="action_open_player">Abrir reproductor: %1$s</string>
     <string name="action_play_album">Reproducir álbum</string>
+    <string name="player_progress">Posición de la canción</string>
     <string name="player_nothing">Sin reproducción</string>
     <string name="player_now_playing">Reproduciendo</string>
     <string name="player_paused">En pausa</string>
@@ -52,14 +53,17 @@
     <string name="state_all_hidden_title">Todo oculto</string>
     <string name="state_all_hidden_body">Has quitado todas las canciones de la lista. Los archivos siguen intactos en la carpeta.</string>
     <string name="folder_fallback">Carpeta elegida</string>
-    <string name="settings_folder">Carpeta: %1$s</string>
-    <string name="settings_no_folder">Sin carpeta elegida.</string>
-    <string name="settings_hidden_count">Canciones ocultas: %1$d</string>
-    <string name="settings_songs_count">Canciones: %1$d</string>
-    <string name="settings_albums_count">Álbumes: %1$d</string>
-    <string name="settings_version">Versión %1$s</string>
+    <string name="settings_none">Ninguna</string>
+    <string name="settings_folder_label">Carpeta</string>
+    <string name="settings_hidden_label">Ocultas</string>
+    <string name="settings_songs_label">Canciones</string>
+    <string name="settings_albums_label">Álbumes</string>
+    <string name="settings_version_label">Versión</string>
+    <string name="settings_section_library">Biblioteca</string>
+    <string name="settings_section_about">Acerca de</string>
 
     <string name="albums_empty_title">Sin álbumes</string>
     <string name="albums_empty_body">Los álbumes aparecen cuando tu música tiene etiquetas de artista y álbum.</string>
     <string name="album_song_count">%1$d canciones</string>
+    <string name="album_section_songs">Canciones</string>
 </resources>

@@ -5,25 +5,16 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -42,13 +34,16 @@ import com.rey.vinilo.R
 import com.rey.vinilo.domain.Track
 import com.rey.vinilo.domain.filterTracks
 import com.rey.vinilo.playback.PlayerViewModel
+import com.rey.vinilo.ui.components.IosIconButton
+import com.rey.vinilo.ui.components.IosLargeTitle
+import com.rey.vinilo.ui.components.IosSearchField
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SongsScreen(
     viewModel: LibraryViewModel = viewModel(),
-    playerViewModel: PlayerViewModel = viewModel()
+    playerViewModel: PlayerViewModel = viewModel(),
+    bottomInset: Dp = 0.dp
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val player by playerViewModel.uiState.collectAsStateWithLifecycle()
@@ -84,56 +79,39 @@ fun SongsScreen(
     }
 
     Column(Modifier.fillMaxSize()) {
-        TopAppBar(
-            title = { Text(stringResource(R.string.tab_songs)) },
-            actions = {
-                if (state.hasFolder) {
-                    IconButton(
-                        onClick = { viewModel.rescan() },
-                        enabled = !state.isLoading
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_refresh),
-                            contentDescription = stringResource(R.string.action_refresh)
-                        )
-                    }
-                    IconButton(onClick = chooseFolder) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_folder),
-                            contentDescription = stringResource(R.string.action_change_folder)
-                        )
-                    }
+        IosLargeTitle(stringResource(R.string.tab_songs)) {
+            if (state.hasFolder) {
+                IosIconButton(
+                    onClick = { viewModel.rescan() },
+                    enabled = !state.isLoading
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_refresh),
+                        contentDescription = stringResource(R.string.action_refresh),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
                 }
-            },
-            windowInsets = WindowInsets(0, 0, 0, 0)
-        )
+                IosIconButton(onClick = chooseFolder) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_folder),
+                        contentDescription = stringResource(R.string.action_change_folder),
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
+        }
 
         if (state.hasFolder &&
             !state.isLoading &&
             state.error == null &&
             state.tracks.isNotEmpty()
         ) {
-            OutlinedTextField(
+            IosSearchField(
                 value = query,
                 onValueChange = { query = it },
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                placeholder = { Text(stringResource(R.string.songs_search_hint)) },
-                leadingIcon = {
-                    Icon(Icons.Filled.Search, contentDescription = null)
-                },
-                trailingIcon = {
-                    if (query.isNotEmpty()) {
-                        IconButton(onClick = { query = "" }) {
-                            Icon(
-                                Icons.Filled.Close,
-                                contentDescription = stringResource(R.string.action_clear_search)
-                            )
-                        }
-                    }
-                },
-                singleLine = true
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 8.dp)
             )
         }
 
@@ -163,6 +141,7 @@ fun SongsScreen(
                     tracks = filtered,
                     currentTrackId = player.track?.id,
                     isPlaying = player.isPlaying,
+                    bottomInset = bottomInset,
                     onPlay = { index -> playerViewModel.play(filtered, index) },
                     onHide = hideTrack
                 )
@@ -172,7 +151,7 @@ fun SongsScreen(
                 hostState = snackbarHostState,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .padding(16.dp)
+                    .padding(bottom = bottomInset + 16.dp)
             )
         }
     }
@@ -183,12 +162,13 @@ private fun TrackList(
     tracks: List<Track>,
     currentTrackId: String?,
     isPlaying: Boolean,
+    bottomInset: Dp,
     onPlay: (Int) -> Unit,
     onHide: (Track) -> Unit
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 16.dp)
+        contentPadding = PaddingValues(bottom = bottomInset + 16.dp)
     ) {
         itemsIndexed(tracks, key = { _, track -> track.id }) { index, track ->
             TrackRow(

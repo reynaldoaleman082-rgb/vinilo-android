@@ -1,16 +1,15 @@
 package com.rey.vinilo.ui.albums
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -19,13 +18,12 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,9 +35,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -50,15 +51,19 @@ import com.rey.vinilo.domain.groupAlbums
 import com.rey.vinilo.playback.PlayerUiState
 import com.rey.vinilo.playback.PlayerViewModel
 import com.rey.vinilo.ui.components.Artwork
+import com.rey.vinilo.ui.components.IosIconButton
+import com.rey.vinilo.ui.components.IosLargeTitle
+import com.rey.vinilo.ui.components.IosSectionHeader
+import com.rey.vinilo.ui.components.iosClickable
 import com.rey.vinilo.ui.library.LibraryViewModel
 import com.rey.vinilo.ui.library.TrackRow
 
 /** Pestaña de álbumes: rejilla y detalle con sus canciones. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AlbumsScreen(
     libraryViewModel: LibraryViewModel = viewModel(),
-    playerViewModel: PlayerViewModel = viewModel()
+    playerViewModel: PlayerViewModel = viewModel(),
+    bottomInset: Dp = 0.dp
 ) {
     val library by libraryViewModel.uiState.collectAsStateWithLifecycle()
     val player by playerViewModel.uiState.collectAsStateWithLifecycle()
@@ -70,28 +75,27 @@ fun AlbumsScreen(
         AlbumDetail(
             album = selected,
             player = player,
+            bottomInset = bottomInset,
             onBack = { selectedId = null },
             onPlay = playerViewModel::play
         )
     } else {
         AlbumGrid(
             albums = albums,
+            bottomInset = bottomInset,
             onOpen = { selectedId = it.id }
         )
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AlbumGrid(
     albums: List<Album>,
+    bottomInset: Dp,
     onOpen: (Album) -> Unit
 ) {
     Column(Modifier.fillMaxSize()) {
-        TopAppBar(
-            title = { Text(stringResource(R.string.tab_albums)) },
-            windowInsets = WindowInsets(0, 0, 0, 0)
-        )
+        IosLargeTitle(stringResource(R.string.tab_albums))
 
         if (albums.isEmpty()) {
             EmptyAlbums()
@@ -99,7 +103,12 @@ private fun AlbumGrid(
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 150.dp),
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
+                contentPadding = PaddingValues(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = 4.dp,
+                    bottom = bottomInset + 16.dp
+                ),
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
@@ -113,7 +122,11 @@ private fun AlbumGrid(
 
 @Composable
 private fun AlbumCard(album: Album, onClick: () -> Unit) {
-    Column(Modifier.clickable(role = Role.Button, onClick = onClick)) {
+    Column(
+        Modifier
+            .iosClickable(onClick = onClick)
+            .semantics { role = Role.Button }
+    ) {
         Artwork(
             path = album.artworkPath,
             modifier = Modifier
@@ -131,7 +144,7 @@ private fun AlbumCard(album: Album, onClick: () -> Unit) {
         )
         Text(
             text = album.artist,
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -139,48 +152,56 @@ private fun AlbumCard(album: Album, onClick: () -> Unit) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AlbumDetail(
     album: Album,
     player: PlayerUiState,
+    bottomInset: Dp,
     onBack: () -> Unit,
     onPlay: (List<Track>, Int) -> Unit
 ) {
     Column(Modifier.fillMaxSize()) {
-        TopAppBar(
-            title = {
-                Text(
-                    text = album.title,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(44.dp)
+                .padding(horizontal = 4.dp)
+        ) {
+            IosIconButton(
+                onClick = onBack,
+                modifier = Modifier.align(Alignment.CenterStart)
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_chevron_left),
+                    contentDescription = stringResource(R.string.action_back),
+                    modifier = Modifier.size(24.dp)
                 )
-            },
-            navigationIcon = {
-                IconButton(onClick = onBack) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_arrow_back),
-                        contentDescription = stringResource(R.string.action_back)
-                    )
-                }
-            },
-            windowInsets = WindowInsets(0, 0, 0, 0)
-        )
+            }
+            Text(
+                text = album.title,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(horizontal = 52.dp),
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 16.dp)
+            contentPadding = PaddingValues(bottom = bottomInset + 16.dp)
         ) {
             item {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Artwork(
                         path = album.artworkPath,
-                        modifier = Modifier.size(96.dp),
+                        modifier = Modifier.size(88.dp),
                         cornerRadius = 10.dp
                     )
 
@@ -207,23 +228,35 @@ private fun AlbumDetail(
                                 album.tracks.size
                             ),
                             modifier = Modifier.padding(top = 2.dp),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
-                        Button(
-                            onClick = { onPlay(album.tracks, 0) },
-                            modifier = Modifier.padding(top = 8.dp)
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_play),
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Text(stringResource(R.string.action_play_album))
-                        }
                     }
                 }
+            }
+
+            item {
+                Button(
+                    onClick = { onPlay(album.tracks, 0) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .padding(bottom = 4.dp),
+                    shape = RoundedCornerShape(10.dp),
+                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_play),
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.action_play_album))
+                }
+            }
+
+            item {
+                IosSectionHeader(stringResource(R.string.album_section_songs))
             }
 
             itemsIndexed(album.tracks, key = { _, track -> track.id }) { index, track ->
@@ -248,7 +281,7 @@ private fun EmptyAlbums() {
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(
-                painter = painterResource(R.drawable.ic_album),
+                painter = painterResource(R.drawable.ic_square_stack),
                 contentDescription = null,
                 modifier = Modifier.size(48.dp),
                 tint = MaterialTheme.colorScheme.primary

@@ -7,10 +7,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,9 +22,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.rey.vinilo.R
@@ -37,8 +43,8 @@ private enum class Tab(
     @StringRes val label: Int,
     @DrawableRes val icon: Int
 ) {
-    Songs(R.string.tab_songs, R.drawable.ic_music_note),
-    Albums(R.string.tab_albums, R.drawable.ic_album),
+    Songs(R.string.tab_songs, R.drawable.ic_music_note_list),
+    Albums(R.string.tab_albums, R.drawable.ic_square_stack),
     Settings(R.string.tab_settings, R.drawable.ic_settings)
 }
 
@@ -52,32 +58,16 @@ fun ViniloApp(
     val player by playerViewModel.uiState.collectAsStateWithLifecycle()
     val stateHolder = rememberSaveableStateHolder()
     val tabs = Tab.entries
+    val miniVisible = player.track != null
+    val miniInset: Dp = if (miniVisible) 86.dp else 0.dp
 
     Scaffold(
         bottomBar = {
-            Column(Modifier.background(MaterialTheme.colorScheme.background)) {
-                MiniPlayer(
-                    state = player,
-                    onOpen = { playerExpanded = true },
-                    onTogglePlay = playerViewModel::togglePlayPause,
-                    onNext = playerViewModel::next
-                )
-                NavigationBar {
-                    tabs.forEachIndexed { index, tab ->
-                        NavigationBarItem(
-                            selected = selected == index,
-                            onClick = { selected = index },
-                            icon = {
-                                Icon(
-                                    painter = painterResource(tab.icon),
-                                    contentDescription = null
-                                )
-                            },
-                            label = { Text(stringResource(tab.label)) }
-                        )
-                    }
-                }
-            }
+            IosTabBar(
+                tabs = tabs,
+                selected = selected,
+                onSelect = { selected = it }
+            )
         }
     ) { innerPadding ->
         Box(
@@ -87,10 +77,28 @@ fun ViniloApp(
         ) {
             stateHolder.SaveableStateProvider(selected) {
                 when (tabs[selected]) {
-                    Tab.Songs -> SongsScreen(playerViewModel = playerViewModel)
-                    Tab.Albums -> AlbumsScreen(playerViewModel = playerViewModel)
-                    Tab.Settings -> SettingsScreen()
+                    Tab.Songs -> SongsScreen(
+                        playerViewModel = playerViewModel,
+                        bottomInset = miniInset
+                    )
+                    Tab.Albums -> AlbumsScreen(
+                        playerViewModel = playerViewModel,
+                        bottomInset = miniInset
+                    )
+                    Tab.Settings -> SettingsScreen(bottomInset = miniInset)
                 }
+            }
+
+            if (miniVisible) {
+                MiniPlayer(
+                    state = player,
+                    onOpen = { playerExpanded = true },
+                    onTogglePlay = playerViewModel::togglePlayPause,
+                    onNext = playerViewModel::next,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 8.dp)
+                )
             }
         }
     }
@@ -106,5 +114,51 @@ fun ViniloApp(
             onToggleShuffle = playerViewModel::toggleShuffle,
             onCycleRepeat = playerViewModel::cycleRepeatMode
         )
+    }
+}
+
+/** Barra de pestañas plana, sin el indicador redondeado de Material. */
+@Composable
+private fun IosTabBar(
+    tabs: List<Tab>,
+    selected: Int,
+    onSelect: (Int) -> Unit
+) {
+    Column(Modifier.background(MaterialTheme.colorScheme.background)) {
+        HorizontalDivider(
+            thickness = Dp.Hairline,
+            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+        )
+        NavigationBar(
+            containerColor = MaterialTheme.colorScheme.background,
+            tonalElevation = 0.dp
+        ) {
+            tabs.forEachIndexed { index, tab ->
+                val colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = MaterialTheme.colorScheme.primary,
+                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                    indicatorColor = Color.Transparent,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                NavigationBarItem(
+                    selected = selected == index,
+                    onClick = { onSelect(index) },
+                    icon = {
+                        Icon(
+                            painter = painterResource(tab.icon),
+                            contentDescription = null
+                        )
+                    },
+                    label = {
+                        Text(
+                            text = stringResource(tab.label),
+                            style = MaterialTheme.typography.labelSmall
+                        )
+                    },
+                    colors = colors
+                )
+            }
+        }
     }
 }
