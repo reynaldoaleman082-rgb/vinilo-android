@@ -1,0 +1,66 @@
+name: Compilar APK
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Preparar firma
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/vinilo.keystore"
+
+      - name: Compilar APK
+        env:
+          VINILO_KEYSTORE: ${{ runner.temp }}/vinilo.keystore
+          VINILO_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          VINILO_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          VINILO_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle :app:assembleRelease --no-daemon
+
+      - name: Verificar APK
+        run: |
+          set -euo pipefail
+          cp app/build/outputs/apk/release/app-release.apk Vinilo.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/aapt" dump badging Vinilo.apk | head -1
+          "$BT/apksigner" verify --print-certs Vinilo.apk | head -3
+
+      - name: Subir APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Vinilo-apk
+          path: Vinilo.apk
+          if-no-files-found: error
+
+      - name: Publicar release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Vinilo.apk
+          generate_release_notes: true

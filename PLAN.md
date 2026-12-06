@@ -1,0 +1,68 @@
+# Plan de Vinilo Android
+
+La versión de iOS no se toca. Todo vive en este repositorio.
+
+## Decisiones cerradas
+
+| Tema | Decisión |
+|---|---|
+| Plataforma | Android 8.0 (API 26) o superior |
+| Repositorio | Separado de `vinilo` (iOS) |
+| Biblioteca | Carpeta elegida por el usuario mediante SAF, sin copiar archivos |
+| Actualizaciones | Manuales: APK desde GitHub Releases |
+| Firma | Clave estable guardada fuera del repo y en GitHub Secrets |
+| Distribución | GitHub Releases; sin Obtainium ni Google Play por ahora |
+
+## Stack
+
+- Kotlin + Jetpack Compose + Material 3
+- Media3 / ExoPlayer para reproducción
+- MediaSessionService para segundo plano, notificación y pantalla bloqueada
+- Coroutines + Flow
+- `MediaMetadataRetriever` para etiquetas y carátulas
+- `takePersistableUriPermission` para conservar el acceso a la carpeta elegida
+
+## Hitos
+
+### Hito 0 — Esqueleto
+
+- Proyecto Compose, tema claro/oscuro con el naranja de Vinilo.
+- Barra inferior con Canciones, Álbumes y Ajustes (pantallas vacías).
+- CI que compila un APK firmado y lo publica como artefacto.
+- Release con el APK al crear un tag `v*`.
+
+### Hito 1 — Biblioteca
+
+- Selector de carpeta con SAF y permiso persistente.
+- Escaneo de MP3, M4A/AAC, FLAC, WAV y OGG/Opus.
+- Metadatos y carátulas con caché.
+- Lista, búsqueda y borrado visual (sin tocar los archivos originales).
+- Recordar la carpeta entre arranques; pedirla de nuevo si el permiso se perdió.
+
+### Hito 2 — Reproducción
+
+- ExoPlayer sobre `content://`.
+- Cola, aleatorio, repetir todo y repetir una.
+- Servicio en primer plano, notificación y controles del sistema.
+- Pausa al desconectar auriculares o recibir una llamada.
+
+### Hito 3 — Interfaz
+
+- Rejilla de álbumes y detalle.
+- Mini reproductor separado de la barra inferior, con zonas táctiles completas.
+- Pantalla de reproducción minimalista, adaptada a claro/oscuro.
+- Ajustes con recuento, espacio y versión.
+
+### Hito 4 — Release
+
+- Versión y `versionCode` en cada entrega.
+- Tag `v*` que publica el APK en GitHub Releases.
+- Comprobar que actualizar instala encima y conserva la carpeta elegida.
+
+## Notas de la carpeta elegida
+
+- Se guarda la URI del árbol con permiso de lectura persistente.
+- No se copian canciones: la biblioteca de Android sigue siendo la fuente.
+- Carpetas de proveedores en la nube o dentro de `Android/data` pueden no dar
+  acceso; se recomienda una carpeta local.
+- Si el usuario mueve o borra la carpeta, la app pedirá elegirla de nuevo.

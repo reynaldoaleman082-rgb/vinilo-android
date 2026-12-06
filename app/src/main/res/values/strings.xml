@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Vinilo</string>
+    <string name="tab_songs">Canciones</string>
+    <string name="tab_albums">Álbumes</string>
+    <string name="tab_settings">Ajustes</string>
+    <string name="empty_songs">Aquí aparecerán tus canciones.</string>
+    <string name="empty_albums">Aquí aparecerán tus álbumes.</string>
+    <string name="empty_settings">Ajustes de Vinilo.</string>
+</resources>
