@@ -36,6 +36,7 @@ import com.rey.vinilo.R
 import com.rey.vinilo.playback.PlayerUiState
 import com.rey.vinilo.ui.components.Artwork
 import com.rey.vinilo.ui.components.IosIconButton
+import com.rey.vinilo.ui.components.LiquidGlassSurface
 import com.rey.vinilo.ui.components.iosClickable
 
 /**
@@ -55,14 +56,12 @@ fun MiniPlayer(
     val progressLabel = stringResource(R.string.player_progress)
     val openLabel = stringResource(R.string.action_open_player, track.title)
 
-    Surface(
+    LiquidGlassSurface(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 10.dp),
-        shape = RoundedCornerShape(26.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-        shadowElevation = 12.dp,
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f))
+        cornerRadius = 26.dp,
+        elevation = 12.dp
     ) {
         Column {
             Row(
