@@ -115,6 +115,8 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         } else {
             if (mediaController.playbackState == Player.STATE_IDLE) {
                 mediaController.prepare()
+            } else if (mediaController.playbackState == Player.STATE_ENDED) {
+                mediaController.seekToDefaultPosition(0)
             }
             mediaController.play()
         }

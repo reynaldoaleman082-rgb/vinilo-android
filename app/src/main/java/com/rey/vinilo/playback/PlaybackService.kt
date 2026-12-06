@@ -4,6 +4,7 @@ import android.app.PendingIntent
 import android.content.Intent
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
@@ -32,6 +33,17 @@ class PlaybackService : MediaSessionService() {
             .setHandleAudioBecomingNoisy(true)
             .build()
             .apply { setWakeMode(C.WAKE_MODE_LOCAL) }
+
+        // Al terminar la cola se vuelve al principio en pausa. Así el botón de
+        // reproducir (app, notificación o auriculares) empieza otra vez.
+        player.addListener(object : Player.Listener {
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == Player.STATE_ENDED) {
+                    player.pause()
+                    player.seekToDefaultPosition(0)
+                }
+            }
+        })
 
         val sessionBuilder = MediaSession.Builder(this, player)
         launchIntent()?.let { intent ->
